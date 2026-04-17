@@ -1,0 +1,53 @@
+#include <ESP8266WiFi.h>
+
+const char* ssid = "YOUR_WIFI";
+const char* pass = "YOUR_PASS";
+String apiKey = "YOUR_WRITE_API";
+
+const char* server = "api.thingspeak.com";
+WiFiClient client;
+
+#define IR D2
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(IR, INPUT);
+
+  WiFi.begin(ssid, pass);
+
+  Serial.print("Connecting");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nConnected!");
+}
+
+void loop() {
+  int val = digitalRead(IR);
+
+  Serial.print("IR Value: ");
+  Serial.println(val);
+
+  if (client.connect(server, 80)) {
+    String data = "field1=" + String(val);
+
+    client.print("POST /update HTTP/1.1\n");
+    client.print("Host: api.thingspeak.com\n");
+    client.print("X-THINGSPEAKAPIKEY: " + apiKey + "\n");
+    client.print("Content-Type: application/x-www-form-urlencoded\n");
+    client.print("Content-Length: ");
+    client.print(data.length());
+    client.print("\n\n");
+    client.print(data);
+
+    Serial.println("Data Sent to ThingSpeak");
+  } else {
+    Serial.println("Connection Failed");
+  }
+
+  client.stop();
+
+  delay(15000);
+}

@@ -1,0 +1,26 @@
+#include <SoftwareSerial.h>
+
+SoftwareSerial BT(10, 9);  // RX, TX
+int LED = 13;
+
+void setup() {
+  Serial.begin(9600);
+  BT.begin(9600);
+  pinMode(LED, OUTPUT);
+  Serial.println("Send 1 or 0");
+}
+
+void loop() {
+  if (BT.available()) {
+    char data = BT.read();
+
+    if (data == '1') {
+      digitalWrite(LED, HIGH);
+      Serial.println("LED ON");
+    } 
+    else if (data == '0') {
+      digitalWrite(LED, LOW);
+      Serial.println("LED OFF");
+    }
+  }
+}

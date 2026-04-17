@@ -1,0 +1,46 @@
+#include <ESP8266WiFi.h>
+#include <ThingSpeak.h>
+
+const char* ssid = "YOUR_WIFI";
+const char* pass = "YOUR_PASS";
+
+WiFiClient client;
+
+unsigned long channelID = 2846266;
+const char* readAPI = "YOUR_READ_KEY";
+
+void setup() {
+  Serial.begin(115200);
+
+  WiFi.begin(ssid, pass);
+  Serial.print("Connecting");
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nConnected!");
+
+  ThingSpeak.begin(client);
+}
+
+void loop() {
+  long temp = ThingSpeak.readLongField(channelID, 1, readAPI);
+  int status1 = ThingSpeak.getLastReadStatus();
+
+  long hum = ThingSpeak.readLongField(channelID, 2, readAPI);
+  int status2 = ThingSpeak.getLastReadStatus();
+
+  if (status1 == 200 && status2 == 200) {
+    Serial.print("Temp: ");
+    Serial.println(temp);
+
+    Serial.print("Hum: ");
+    Serial.println(hum);
+  } else {
+    Serial.println("Error reading data");
+  }
+
+  delay(15000);
+}

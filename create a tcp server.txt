@@ -1,0 +1,51 @@
+#include <ESP8266WiFi.h>
+#include <DHT.h>
+
+const char* ssid = "YOUR_WIFI";
+const char* password = "YOUR_PASS";
+
+WiFiServer server(8080);
+DHT dht(D3, DHT22);
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(ssid, password);
+
+  Serial.print("Connecting");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  Serial.println("\nConnected!");
+  Serial.print("IP Address: ");
+  Serial.println(WiFi.localIP());
+
+  server.begin();
+  dht.begin();
+}
+
+void loop() {
+  WiFiClient client = server.available();
+
+  if (client) {
+    Serial.println("Client Connected");
+
+    float t = dht.readTemperature();
+    float h = dht.readHumidity();
+
+    if (isnan(t) || isnan(h)) {
+      client.println("Sensor Error");
+      return;
+    }
+
+    client.print("Temp: ");
+    client.println(t);
+    client.print("Hum: ");
+    client.println(h);
+
+    delay(2000);
+    client.stop();
+    Serial.println("Client Disconnected");
+  }
+}
